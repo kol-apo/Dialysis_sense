@@ -21,8 +21,7 @@ function Slider({ k, value, onChange, disabled, live }: { k: Key; value: number;
       <input type="range" className="dg" min={m.min} max={m.max} step={m.step} value={value} disabled={disabled}
         aria-label={m.label} style={{ ["--pct" as string]: `${pct}%` }}
         onChange={(e) => onChange(parseFloat(e.target.value))} />
-      <div className="text-[11px] text-dim">Healthy machine: <span className="num">{HEALTHY[k]}{k === "vib_trend" ? "%" : m.unit ? " " + m.unit : ""}</span>
-        <span className="ml-2 uppercase tracking-wider">· {m.source === "kit" ? "clip-on kit" : "machine log"}</span></div>
+      <div className="text-[12px] text-dim">Healthy <span className="num">{HEALTHY[k]}{k === "vib_trend" ? "%" : m.unit ? " " + m.unit : ""}</span></div>
     </div>
   );
 }
@@ -66,7 +65,7 @@ export default function MachineDetail({ m, onChange, liveVib, liveHistory }: { m
         <div className="mt-2 flex justify-between text-[11px] text-dim"><span>0%</span><span>Watch 8%</span><span>High 30%</span><span>100%</span></div>
       </Panel>
 
-      <Panel title="Readings this week" right={<span className="text-[12px] text-dim">Drag to test what-ifs</span>}>
+      <Panel title="Readings this week" right={<span className="text-[12px] text-dim">Drag to try what-ifs</span>}>
         {live && (
           <div className="mb-5 rounded-xl border border-accent/30 bg-accent/[0.06] p-3">
             <div className="mb-2 flex items-center justify-between text-[12px]">
@@ -83,8 +82,15 @@ export default function MachineDetail({ m, onChange, liveVib, liveHistory }: { m
         </div>
       </Panel>
 
-      <Panel title="Machine data" right={<span className="text-[12px] text-dim">From the machine's own log, where it exports it</span>}>
-        <div className="divide-y divide-line">
+      <Panel>
+        <details>
+        <summary className="flex cursor-pointer select-none items-center justify-between gap-3 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
+          Machine data
+          <span className="text-[13px] font-normal text-muted">
+            {(() => { const n = dataRows(m).filter((r) => r.state !== "ok").length; return n ? `${n} of 9 outside normal · Show` : "All normal · Show"; })()}
+          </span>
+        </summary>
+        <div className="mt-3 divide-y divide-line">
           {dataRows(m).map((r) => (
             <div key={r.label} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
               <span className="flex items-center gap-2.5 text-muted">
@@ -98,6 +104,7 @@ export default function MachineDetail({ m, onChange, liveVib, liveHistory }: { m
             </div>
           ))}
         </div>
+        </details>
       </Panel>
     </div>
   );

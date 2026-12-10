@@ -11,9 +11,9 @@ export function WhyFlagged({ m, fault }: { m: Machine; fault: FaultId | null }) 
   const max = Math.max(0.5, ...c.map((x) => x.value));
   const b = band(risk(m.x));
   return (
-    <Panel title="Why the model flagged it" right={<span className="text-[12px] text-dim">Contribution vs a healthy machine</span>}>
+    <Panel title="Why it was flagged">
       <div className="space-y-2.5">
-        {c.map((x, i) => (
+        {c.slice(0, 3).map((x, i) => (
           <div key={x.key} className="grid grid-cols-[minmax(0,150px)_1fr_44px] items-center gap-3 text-[13px] sm:grid-cols-[170px_1fr_48px]">
             <span className="truncate text-muted">{META[x.key].label}</span>
             <div className="h-2 overflow-hidden rounded-full bg-raised">
@@ -55,26 +55,22 @@ export function TicketPanel({ ticket, source, onAI, loading, error, lang, setLan
       </div>}>
       <AnimatePresence mode="wait">
         <motion.div key={ticket.alert + source} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
-          <div className={cn("rounded-xl border-l-[3px] p-4 text-[14px] leading-relaxed", pr === "high" ? "border-high bg-high/[0.07]" : pr === "watch" ? "border-watch bg-watch/[0.07]" : "border-dim bg-raised")}>
+          <p className={cn("border-l-[3px] pl-4 text-[15px] leading-relaxed", pr === "high" ? "border-high" : pr === "watch" ? "border-watch" : "border-dim")}>
             {ticket.alert}
+          </p>
+          <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
+            <div className="text-[14px] font-medium">{ticket.title}</div>
+            <span className="text-[13px] text-muted">Book for <span className="font-medium text-ink">{ticket.slot}</span></span>
           </div>
-          <div className="mt-4 rounded-xl border border-dashed border-line p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="text-[14px] font-medium">{ticket.title}</div>
-              <span className="num rounded-md bg-raised px-2 py-0.5 text-[11px] uppercase tracking-wider text-muted">{ticket.priority}</span>
-            </div>
-            <div className="mt-3 grid gap-1 text-[13px] sm:grid-cols-[110px_1fr]">
-              <span className="text-dim">Likely cause</span><span>{ticket.likely_cause}</span>
-              <span className="text-dim">Book for</span><span className="font-medium">{ticket.slot}</span>
-            </div>
-            <ol className="mt-4 space-y-1.5 text-[13px]">
-              {ticket.checks.map((c, i) => (
-                <li key={i} className="flex gap-3"><span className="num w-4 shrink-0 text-dim">{i + 1}</span><span>{c}</span></li>
-              ))}
-            </ol>
-            <div className="mt-3 text-[13px] text-muted">Parts to have ready: {ticket.parts.join("; ")}</div>
-            <div className="mt-2 text-[12px] text-dim">Safety: {ticket.notes}</div>
-          </div>
+          <ol className="mt-3 space-y-1.5 text-[14px]">
+            {ticket.checks.map((c, i) => (
+              <li key={i} className="flex gap-3"><span className="num w-4 shrink-0 text-dim">{i + 1}</span><span>{c}</span></li>
+            ))}
+          </ol>
+          <details className="mt-3 text-[13px] text-muted">
+            <summary className="cursor-pointer select-none text-dim hover:text-ink">Parts and safety</summary>
+            <div className="mt-2 space-y-1"><div>Parts: {ticket.parts.join("; ")}</div><div>Safety: {ticket.notes}</div></div>
+          </details>
         </motion.div>
       </AnimatePresence>
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -84,9 +80,9 @@ export function TicketPanel({ ticket, source, onAI, loading, error, lang, setLan
         <Btn onClick={copy}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? "Copied" : "Copy ticket"}</Btn>
         <Btn variant="primary" onClick={onRepair} disabled={!canRepair}><Wrench size={15} />Mark repaired</Btn>
       </div>
-      <p className="mt-3 text-[12px] text-dim">
-        {error ? error : source === "ai" ? "Written by AI from the model's output. Check before acting." : aiAvailable ? "Built-in template. Write with AI for a version in the chosen language." : "Built-in template."}
-      </p>
+      {(error || source === "ai") && (
+        <p className="mt-3 text-[12px] text-dim">{error ? error : "Written by AI from the model's output. Check before acting."}</p>
+      )}
     </Panel>
   );
 }
@@ -109,16 +105,16 @@ export function RepairSlots({ m, rec, deadline }: { m: Machine; rec: { day: numb
             {DAYS.map((_, d) => {
               const b = booking(m.id, d, s); const isRec = rec.day === d && rec.slot === s;
               return (
-                <motion.div key={d} layout className={cn("flex h-11 items-center justify-center rounded-lg text-[12px] transition-colors duration-300",
-                  isRec ? "bg-ink font-medium text-bg shadow-soft" : b ? "bg-raised text-muted" : "border border-dashed border-line text-dim")}>
-                  {isRec ? "Repair" : b ?? "free"}
+                <motion.div key={d} layout title={b ? `Patient ${b}` : "Free"} className={cn("flex h-9 items-center justify-center rounded-lg text-[12px] transition-colors duration-300",
+                  isRec ? "bg-accent font-medium text-accent-ink" : b ? "bg-line" : "")}>
+                  {isRec ? "Repair" : ""}
                 </motion.div>
               );
             })}
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[11px] text-dim">Sample patient IDs. Each machine serves 4 patients, 3 sessions a week.</p>
+      <p className="mt-3 flex items-center gap-2 text-[12px] text-dim"><span className="h-2.5 w-2.5 rounded bg-line" />Patient booked (sample data)</p>
     </Panel>
   );
 }
